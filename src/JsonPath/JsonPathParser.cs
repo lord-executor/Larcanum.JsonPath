@@ -17,185 +17,185 @@ internal static class JsonPathParser
     {
         ArgumentNullException.ThrowIfNull(path);
 
-        var pos = 0;
-        if (path.Length == 0 || path[0] != '$')
+        var reader = new PathReader(path);
+        if (reader.Peek() != '$')
         {
-            throw new JsonPathParseException("A JSONPath query must start with the root identifier '$'.", 0);
+            throw new JsonPathParseException("A JSONPath query must start with the root identifier '$'.", reader.Position);
         }
 
-        pos = 1;
+        reader.Advance();
         var segments = new List<JsonPathSegment>();
-        SkipWhitespace(path, ref pos);
-        while (pos < path.Length)
+        reader.SkipWhitespace();
+        while (!reader.IsAtEnd)
         {
-            segments.Add(ParseSegment(path, ref pos));
-            SkipWhitespace(path, ref pos);
+            segments.Add(ParseSegment(reader));
+            reader.SkipWhitespace();
         }
 
         return new JsonPathQuery(segments);
     }
 
-    private static JsonPathSegment ParseSegment(string s, ref int pos)
+    private static JsonPathSegment ParseSegment(PathReader reader)
     {
-        switch (Peek(s, pos))
+        switch (reader.Peek())
         {
             case '.':
-                pos++;
-                if (Peek(s, pos) == '.')
+                reader.Advance();
+                if (reader.Peek() == '.')
                 {
-                    pos++;
-                    return new DescendantSegment(ParseDotOrBracketSelectors(s, ref pos));
+                    reader.Advance();
+                    return new DescendantSegment(ParseDotOrBracketSelectors(reader));
                 }
 
-                return new ChildSegment(ParseDotOrBracketSelectors(s, ref pos));
+                return new ChildSegment(ParseDotOrBracketSelectors(reader));
 
             case '[':
-                return new ChildSegment(ParseBracketedSelection(s, ref pos));
+                return new ChildSegment(ParseBracketedSelection(reader));
 
             default:
-                throw new JsonPathParseException("Expected a segment starting with '.', '..', or '['.", pos);
+                throw new JsonPathParseException("Expected a segment starting with '.', '..', or '['.", reader.Position);
         }
     }
 
-    private static List<JsonPathSelector> ParseDotOrBracketSelectors(string s, ref int pos)
+    private static List<JsonPathSelector> ParseDotOrBracketSelectors(PathReader reader)
     {
-        switch (Peek(s, pos))
+        switch (reader.Peek())
         {
             case '[':
-                return ParseBracketedSelection(s, ref pos);
+                return ParseBracketedSelection(reader);
 
             case '*':
-                pos++;
+                reader.Advance();
                 return [WildcardSelector.Instance];
 
             default:
-                return [new NameSelector(ParseMemberNameShorthand(s, ref pos))];
+                return [new NameSelector(ParseMemberNameShorthand(reader))];
         }
     }
 
-    private static List<JsonPathSelector> ParseBracketedSelection(string s, ref int pos)
+    private static List<JsonPathSelector> ParseBracketedSelection(PathReader reader)
     {
-        pos++; // consume '['
-        SkipWhitespace(s, ref pos);
+        reader.Advance(); // consume '['
+        reader.SkipWhitespace();
 
-        var selectors = new List<JsonPathSelector> { ParseSelector(s, ref pos) };
-        SkipWhitespace(s, ref pos);
-        while (Peek(s, pos) == ',')
+        var selectors = new List<JsonPathSelector> { ParseSelector(reader) };
+        reader.SkipWhitespace();
+        while (reader.Peek() == ',')
         {
-            pos++;
-            SkipWhitespace(s, ref pos);
-            selectors.Add(ParseSelector(s, ref pos));
-            SkipWhitespace(s, ref pos);
+            reader.Advance();
+            reader.SkipWhitespace();
+            selectors.Add(ParseSelector(reader));
+            reader.SkipWhitespace();
         }
 
-        if (Peek(s, pos) != ']')
+        if (reader.Peek() != ']')
         {
-            throw new JsonPathParseException("Expected ',' or ']'.", pos);
+            throw new JsonPathParseException("Expected ',' or ']'.", reader.Position);
         }
 
-        pos++;
+        reader.Advance();
         return selectors;
     }
 
-    private static JsonPathSelector ParseSelector(string s, ref int pos)
+    private static JsonPathSelector ParseSelector(PathReader reader)
     {
-        switch (Peek(s, pos))
+        switch (reader.Peek())
         {
             case '"' or '\'':
-                return new NameSelector(ParseStringLiteral(s, ref pos));
+                return new NameSelector(ParseStringLiteral(reader));
 
             case '*':
-                pos++;
+                reader.Advance();
                 return WildcardSelector.Instance;
 
             case '?':
-                throw new JsonPathParseException("Filter selectors are not supported.", pos);
+                throw new JsonPathParseException("Filter selectors are not supported.", reader.Position);
 
             case '-' or ':' or (>= '0' and <= '9'):
-                return ParseIndexOrSlice(s, ref pos);
+                return ParseIndexOrSlice(reader);
 
             default:
-                throw new JsonPathParseException($"Unexpected character '{Peek(s, pos)}' in selector.", pos);
+                throw new JsonPathParseException($"Unexpected character '{reader.Peek()}' in selector.", reader.Position);
         }
     }
 
-    private static JsonPathSelector ParseIndexOrSlice(string s, ref int pos)
+    private static JsonPathSelector ParseIndexOrSlice(PathReader reader)
     {
         int? start = null;
-        if (Peek(s, pos) != ':')
+        if (reader.Peek() != ':')
         {
-            start = ParseInt(s, ref pos);
+            start = ParseInt(reader);
         }
 
-        SkipWhitespace(s, ref pos);
-        if (Peek(s, pos) != ':')
+        reader.SkipWhitespace();
+        if (reader.Peek() != ':')
         {
             if (start is not { } index)
             {
-                throw new JsonPathParseException("Expected an integer or a slice.", pos);
+                throw new JsonPathParseException("Expected an integer or a slice.", reader.Position);
             }
 
             return new IndexSelector(index);
         }
 
-        pos++; // consume ':'
-        SkipWhitespace(s, ref pos);
+        reader.Advance(); // consume ':'
+        reader.SkipWhitespace();
 
         int? end = null;
-        if (Peek(s, pos) is not (':' or ']' or ','))
+        if (reader.Peek() is not (':' or ']' or ','))
         {
-            end = ParseInt(s, ref pos);
-            SkipWhitespace(s, ref pos);
+            end = ParseInt(reader);
+            reader.SkipWhitespace();
         }
 
         var step = 1;
-        if (Peek(s, pos) == ':')
+        if (reader.Peek() == ':')
         {
-            pos++;
-            SkipWhitespace(s, ref pos);
-            if (Peek(s, pos) is not (']' or ','))
+            reader.Advance();
+            reader.SkipWhitespace();
+            if (reader.Peek() is not (']' or ','))
             {
-                step = ParseInt(s, ref pos);
-                SkipWhitespace(s, ref pos);
+                step = ParseInt(reader);
+                reader.SkipWhitespace();
             }
         }
 
         return new SliceSelector(start, end, step);
     }
 
-    private static int ParseInt(string s, ref int pos)
+    private static int ParseInt(PathReader reader)
     {
-        var start = pos;
+        var start = reader.Position;
         var negative = false;
-        if (Peek(s, pos) == '-')
+        if (reader.Peek() == '-')
         {
             negative = true;
-            pos++;
+            reader.Advance();
         }
 
-        if (pos >= s.Length || !IsAsciiDigit(s[pos]))
+        if (!reader.IsAsciiDigit())
         {
-            throw new JsonPathParseException("Expected an integer.", pos);
+            throw new JsonPathParseException("Expected an integer.", reader.Position);
         }
 
-        if (s[pos] == '0')
+        if (reader.Peek() == '0')
         {
             if (negative)
             {
                 throw new JsonPathParseException("'-0' is not a valid integer.", start);
             }
 
-            pos++;
+            reader.Advance();
         }
         else
         {
-            while (pos < s.Length && IsAsciiDigit(s[pos]))
+            while (reader.IsAsciiDigit())
             {
-                pos++;
+                reader.Advance();
             }
         }
 
-        var text = s[start..pos];
+        var text = reader.ReadFrom(start);
         if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
         {
             throw new JsonPathParseException($"The integer '{text}' is out of the supported range.", start);
@@ -204,155 +204,114 @@ internal static class JsonPathParser
         return value;
     }
 
-    private static string ParseMemberNameShorthand(string s, ref int pos)
+    private static string ParseMemberNameShorthand(PathReader reader)
     {
-        var start = pos;
-        if (pos >= s.Length || !IsNameFirst(s[pos]))
+        var start = reader.Position;
+        if (!reader.IsNameFirst())
         {
-            throw new JsonPathParseException("Expected a member name, '*', or '['.", pos);
+            throw new JsonPathParseException("Expected a member name, '*', or '['.", reader.Position);
         }
 
-        pos++;
-        while (pos < s.Length && IsNameChar(s[pos]))
+        reader.Advance();
+        while (reader.IsNameChar())
         {
-            pos++;
+            reader.Advance();
         }
 
-        return s[start..pos];
+        return reader.ReadFrom(start);
     }
 
-    private static string ParseStringLiteral(string s, ref int pos)
+    private static string ParseStringLiteral(PathReader reader)
     {
-        var quote = s[pos];
-        pos++;
+        var quote = reader.Read();
 
         var sb = new StringBuilder();
         while (true)
         {
-            if (pos >= s.Length)
+            if (reader.IsAtEnd)
             {
-                throw new JsonPathParseException("Unterminated string literal.", pos);
+                throw new JsonPathParseException("Unterminated string literal.", reader.Position);
             }
 
-            var c = s[pos];
+            var c = reader.Peek();
             if (c == quote)
             {
-                pos++;
+                reader.Advance();
                 break;
             }
 
             if (c == '\\')
             {
-                pos++;
-                sb.Append(ParseEscapeSequence(s, ref pos));
+                reader.Advance();
+                sb.Append(ParseEscapeSequence(reader));
             }
             else if (c < 0x20)
             {
-                throw new JsonPathParseException("Control characters must be escaped in string literals.", pos);
+                throw new JsonPathParseException("Control characters must be escaped in string literals.", reader.Position);
             }
             else
             {
                 sb.Append(c);
-                pos++;
+                reader.Advance();
             }
         }
 
         return sb.ToString();
     }
 
-    private static char ParseEscapeSequence(string s, ref int pos)
+    private static char ParseEscapeSequence(PathReader reader)
     {
-        if (pos >= s.Length)
+        if (reader.IsAtEnd)
         {
-            throw new JsonPathParseException("Unterminated escape sequence.", pos);
+            throw new JsonPathParseException("Unterminated escape sequence.", reader.Position);
         }
 
-        var escape = s[pos];
+        var escape = reader.Read();
         switch (escape)
         {
             case '"':
             case '\'':
             case '\\':
             case '/':
-                pos++;
                 return escape;
 
             case 'b':
-                pos++;
                 return '\b';
 
             case 'f':
-                pos++;
                 return '\f';
 
             case 'n':
-                pos++;
                 return '\n';
 
             case 'r':
-                pos++;
                 return '\r';
 
             case 't':
-                pos++;
                 return '\t';
 
             case 'u':
-                pos++;
-                return ParseUnicodeEscape(s, ref pos);
+                return ParseUnicodeEscape(reader);
 
             default:
-                throw new JsonPathParseException($"Invalid escape sequence '\\{escape}'.", pos);
+                throw new JsonPathParseException($"Invalid escape sequence '\\{escape}'.", reader.Position);
         }
     }
 
-    private static char ParseUnicodeEscape(string s, ref int pos)
+    private static char ParseUnicodeEscape(PathReader reader)
     {
-        if (pos + 4 > s.Length)
+        if (reader.Position + 4 > reader.Length)
         {
-            throw new JsonPathParseException("Invalid unicode escape sequence.", pos);
+            throw new JsonPathParseException("Invalid unicode escape sequence.", reader.Position);
         }
 
-        var hex = s.Substring(pos, 4);
+        var hex = reader.ReadCount(4);
         if (!ushort.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value))
         {
-            throw new JsonPathParseException($"Invalid unicode escape sequence '\\u{hex}'.", pos);
+            throw new JsonPathParseException($"Invalid unicode escape sequence '\\u{hex}'.", reader.Position);
         }
 
-        pos += 4;
+        reader.Advance(4);
         return (char)value;
-    }
-
-    private static void SkipWhitespace(string s, ref int pos)
-    {
-        while (pos < s.Length && IsBlank(s[pos]))
-        {
-            pos++;
-        }
-    }
-
-    private static char Peek(string s, int pos)
-    {
-        return pos < s.Length ? s[pos] : '\0';
-    }
-
-    private static bool IsBlank(char c)
-    {
-        return c is ' ' or '\t' or '\n' or '\r';
-    }
-
-    private static bool IsAsciiDigit(char c)
-    {
-        return c is >= '0' and <= '9';
-    }
-
-    private static bool IsNameFirst(char c)
-    {
-        return char.IsLetter(c) || c == '_' || c > 127;
-    }
-
-    private static bool IsNameChar(char c)
-    {
-        return IsNameFirst(c) || IsAsciiDigit(c);
     }
 }
