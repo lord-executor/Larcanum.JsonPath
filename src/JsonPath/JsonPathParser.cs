@@ -4,7 +4,7 @@ using System.Text;
 namespace Larcanum.JsonPath;
 
 /// <summary>
-/// A hand-written recursive-descent parser for the JSONPath grammar defined by
+/// A handwritten recursive-descent parser for the JSONPath grammar defined by
 /// <see href="https://datatracker.ietf.org/doc/html/rfc9535">RFC 9535</see>.
 /// </summary>
 /// <remarks>

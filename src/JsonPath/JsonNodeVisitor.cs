@@ -20,7 +20,7 @@ public sealed class JsonNodeVisitor : IJsonPathVisitor<JsonNode?>
         {
             JsonObject => JsonPathNodeKind.Object,
             JsonArray => JsonPathNodeKind.Array,
-            _ => JsonPathNodeKind.Other,
+            _ => JsonPathNodeKind.Value,
         };
     }
 

@@ -5,7 +5,7 @@ namespace Larcanum.JsonPath;
 /// <summary>
 /// The structural kind of a JSON value, as far as JSONPath evaluation is concerned.
 /// </summary>
-[SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Mirrors System.Text.Json.JsonValueKind.Object.")]
+[SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Models JSON types that just so happen to be called object and array")]
 public enum JsonPathNodeKind
 {
     /// <summary>A JSON object.</summary>
@@ -15,5 +15,5 @@ public enum JsonPathNodeKind
     Array,
 
     /// <summary>Any other JSON value (string, number, boolean, or null).</summary>
-    Other,
+    Value,
 }

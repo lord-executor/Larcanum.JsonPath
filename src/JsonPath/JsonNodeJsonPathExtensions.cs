@@ -15,9 +15,10 @@ public static class JsonNodeJsonPathExtensions
         /// matching value to <typeparamref name="T"/>.
         /// </summary>
         /// <exception cref="InvalidOperationException">The query matched zero or more than one node.</exception>
-        public T Get<T>(string path)
+        public T? Get<T>(string path)
         {
-            return node.GetAll(path).Single().Deserialize<T>()!;
+            var target = node.GetAll(path).Single();
+            return target == null ? default : target.GetValue<T>();
         }
 
         /// <summary>

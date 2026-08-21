@@ -171,6 +171,29 @@ public class JsonNodeJsonPathExtensionsTests
     }
 
     [Test]
+    public void GetWithValueType_NullValues_ReturnsDefault()
+    {
+        var node = new JsonObject()
+        {
+            ["test"] = null,
+        };
+
+        node.Get<long>("$.test").Should().Be(0L);
+        node.Get<bool>("$.test").Should().Be(false);
+    }
+
+    [Test]
+    public void GetWithReferenceType_NullValues_ReturnsDefault()
+    {
+        var node = new JsonObject()
+        {
+            ["test"] = null,
+        };
+
+        node.Get<string>("$.test").Should().Be(null);
+    }
+
+    [Test]
     public void ProjectBriefExample_MatchesTheDocumentedBehaviorOnJsonNode()
     {
         var json =
