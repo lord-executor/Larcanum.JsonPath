@@ -2,8 +2,12 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <IsPackable>false</IsPackable>
+        <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>Larcanum.JsonPath.UnitTests</RootNamespace>
+        <!-- CA1707 (no underscores) conflicts with the MethodName_StateUnderTest_ExpectedBehavior
+             test naming convention mandated by docs/styleguide/unit-tests.md. -->
+        <NoWarn>$(NoWarn);CA1707</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
