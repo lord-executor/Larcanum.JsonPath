@@ -14,4 +14,19 @@ public sealed record JsonPathQuery(IReadOnlyList<JsonPathSegment> Segments)
     {
         return JsonPathParser.Parse(path);
     }
+
+    /// <summary>
+    /// Evaluates this query against the given <paramref name="root"/> using the passed <paramref name="visitor"/> and
+    /// returns the resulting node list, as defined by <see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.5">RFC 9535 Section 2.5</see>.
+    /// </summary>
+    public List<TNode> Evaluate<TNode>(TNode root, IJsonPathVisitor<TNode> visitor)
+    {
+        var initial = new List<TNode> { root };
+
+        return Segments
+            .Aggregate(initial, (nodes, segment) =>
+            [
+                .. nodes.SelectMany(node => segment.Apply(node, visitor))
+            ]);
+    }
 }

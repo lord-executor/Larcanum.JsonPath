@@ -2,7 +2,7 @@ namespace Larcanum.JsonPath;
 
 /// <summary>
 /// Adapts a concrete JSON representation (such as <see cref="System.Text.Json.JsonElement"/> or
-/// <see cref="System.Text.Json.Nodes.JsonNode"/>) so that <see cref="JsonPathEvaluator"/> can navigate it
+/// <see cref="System.Text.Json.Nodes.JsonNode"/>) so that <see cref="JsonPathQuery.Evaluate"/> can navigate it
 /// without depending on any particular representation. Implement this interface to add JSONPath support
 /// for a new JSON representation.
 /// </summary>

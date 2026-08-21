@@ -38,8 +38,7 @@ public static class JsonElementJsonPathExtensions
         /// </summary>
         public IEnumerable<JsonElement> GetAll(string path)
         {
-            var query = JsonPathQuery.Parse(path);
-            return JsonPathEvaluator.Evaluate(query, element, JsonElementVisitor.Instance);
+            return JsonPathQuery.Parse(path).Evaluate(element, JsonElementVisitor.Instance);
         }
     }
 }
