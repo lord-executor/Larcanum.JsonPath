@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Larcanum.JsonPath.UnitTests</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
+        <PackageReference Include="TUnit" Version="1.65.38" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\JsonPath\JsonPath.csproj" />
+    </ItemGroup>
+</Project>

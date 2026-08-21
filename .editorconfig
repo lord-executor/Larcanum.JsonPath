@@ -5,37 +5,18 @@ root = true
 # NO BOM!
 charset = utf-8
 indent_style = space
+indent_size = 4
 trim_trailing_whitespace = true
 # POSIX defines a _line_ as ending with a newline
 # https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap03.html#tag_03_206
 insert_final_newline = true
 
-[*.cs]
-# Indentation and spacing
-indent_size = 4
-tab_width = 4
-# New line preferences
-end_of_line = crlf
-
-[*.{js,ts}]
-indent_size = 4
-
-[*.{json,jsonc}]
-indent_size = 4
-
-[*.{yaml,yml,py,md}]
-indent_size = 4
-
-[*.xml,*.xsd,*.csproj]
-indent_size = 4
-
 [*.md]
 # In markdown, trailing whitespace is significant
 trim_trailing_whitespace = false
 
-
-#### .NET Coding Conventions ####
-[*.{cs,vb}]
+#### .C# Coding Conventions ####
+[*.cs]
 
 # Organize usings
 dotnet_separate_import_directive_groups = true
@@ -86,9 +67,6 @@ dotnet_code_quality_unused_parameters = all:suggestion
 
 # Suppression preferences
 dotnet_remove_unnecessary_suppression_exclusions = none
-
-#### C# Coding Conventions ####
-[*.cs]
 
 # var preferences
 csharp_style_var_elsewhere = false:silent
@@ -185,7 +163,6 @@ csharp_preserve_single_line_blocks = true
 csharp_preserve_single_line_statements = true
 
 #### Naming styles ####
-[*.{cs,vb}]
 
 # Naming rules
 
