@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // .tool_response.filePath' 2>/dev/null | tr -d '\\r' | { read -r f; case \"$f\" in *.cs) dotnet format src/Larcanum.JsonPath.slnx --include \"$f\" >/dev/null 2>&1 ;; esac; } || true"
+          }
+        ]
+      }
+    ]
+  }
+}
