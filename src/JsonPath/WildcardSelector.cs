@@ -1,4 +1,4 @@
-﻿namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath;
 
 /// <summary>
 /// Selects all member values of an object, or all elements of an array.

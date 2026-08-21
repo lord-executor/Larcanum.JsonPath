@@ -1,4 +1,4 @@
-﻿namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath;
 
 /// <summary>
 /// Selects a range of array elements, following the same <c>start:end:step</c> semantics as Python slicing.

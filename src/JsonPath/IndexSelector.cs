@@ -1,4 +1,4 @@
-﻿namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath;
 
 /// <summary>
 /// Selects a single array element by its zero-based <paramref name="Index"/>. Negative indices count

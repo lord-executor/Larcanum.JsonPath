@@ -1,4 +1,4 @@
-﻿namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath;
 
 /// <summary>
 /// Selects the value of the object member with the given <paramref name="Name"/>.
