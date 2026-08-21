@@ -1,0 +1,67 @@
+﻿namespace Larcanum.JsonPath;
+
+/// <summary>
+/// Selects a range of array elements, following the same <c>start:end:step</c> semantics as Python slicing.
+/// </summary>
+public sealed record SliceSelector(int? Start, int? End, int Step = 1) : JsonPathSelector
+{
+    public override IEnumerable<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    {
+        if (visitor.GetKind(node) != JsonPathNodeKind.Array)
+        {
+            yield break;
+        }
+
+        var length = visitor.GetArrayLength(node);
+        foreach (var i in SliceIndices(length))
+        {
+            yield return visitor.GetArrayItem(node, i);
+        }
+    }
+
+    // The bounds/iteration algorithm defined by RFC 9535 Section 2.3.4.2.2.
+    private IEnumerable<int> SliceIndices(int length)
+    {
+        if (Step == 0)
+        {
+            yield break;
+        }
+
+        var (lower, upper) = SliceBounds(Start, End, Step, length);
+        if (Step > 0)
+        {
+            for (var i = lower; i < upper; i += Step)
+            {
+                yield return i;
+            }
+        }
+        else
+        {
+            for (var i = upper; i > lower; i += Step)
+            {
+                yield return i;
+            }
+        }
+    }
+
+    private static (int Lower, int Upper) SliceBounds(int? start, int? end, int step, int length)
+    {
+        int Normalize(int i)
+        {
+            return i < 0 ? length + i : i;
+        }
+
+        if (step >= 0)
+        {
+            var lower = start is { } s ? Math.Clamp(Normalize(s), 0, length) : 0;
+            var upper = end is { } e ? Math.Clamp(Normalize(e), 0, length) : length;
+            return (lower, upper);
+        }
+        else
+        {
+            var upper = start is { } s ? Math.Clamp(Normalize(s), -1, length - 1) : length - 1;
+            var lower = end is { } e ? Math.Clamp(Normalize(e), -1, length - 1) : -1;
+            return (lower, upper);
+        }
+    }
+}
