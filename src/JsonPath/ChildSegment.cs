@@ -5,8 +5,8 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed record ChildSegment(IReadOnlyList<JsonPathSelector> Selectors) : JsonPathSegment(Selectors)
 {
-    public override IReadOnlyList<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    public override IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        return ApplySelectors(node, visitor);
+        return ApplySelectors(match, visitor);
     }
 }

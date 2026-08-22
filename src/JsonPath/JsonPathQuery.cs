@@ -21,12 +21,24 @@ public sealed record JsonPathQuery(IReadOnlyList<JsonPathSegment> Segments)
     /// </summary>
     public List<TNode> Evaluate<TNode>(TNode root, IJsonPathVisitor<TNode> visitor)
     {
-        var initial = new List<TNode> { root };
+        return EvaluateWithPaths(root, visitor)
+            .Select(match => match.Node)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Evaluates this query like <see cref="Evaluate{TNode}"/> does, but pairs every node of the resulting
+    /// node list with the <see cref="NormalizedPath"/> that identifies where in <paramref name="root"/> it was
+    /// found, as defined by <see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.7">RFC 9535 Section 2.7</see>.
+    /// </summary>
+    public List<JsonPathMatch<TNode>> EvaluateWithPaths<TNode>(TNode root, IJsonPathVisitor<TNode> visitor)
+    {
+        var initial = new List<JsonPathMatch<TNode>> { new(NormalizedPath.Root, root) };
 
         return Segments
-            .Aggregate(initial, (nodes, segment) =>
+            .Aggregate(initial, (matches, segment) =>
             [
-                .. nodes.SelectMany(node => segment.Apply(node, visitor))
+                .. matches.SelectMany(match => segment.Apply(match, visitor))
             ]);
     }
 }

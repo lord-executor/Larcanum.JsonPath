@@ -5,11 +5,11 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed record NameSelector(string Name) : JsonPathSelector
 {
-    public override IEnumerable<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        if (visitor.GetKind(node) == JsonPathNodeKind.Object && visitor.TryGetProperty(node, Name, out var value))
+        if (visitor.GetKind(match.Node) == JsonPathNodeKind.Object && visitor.TryGetProperty(match.Node, Name, out var value))
         {
-            yield return value;
+            yield return new JsonPathMatch<TNode>(match.Path.Append(Name), value);
         }
     }
 }

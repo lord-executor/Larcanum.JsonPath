@@ -6,10 +6,10 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public abstract record JsonPathSegment(IReadOnlyList<JsonPathSelector> Selectors)
 {
-    public abstract IReadOnlyList<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor);
+    public abstract IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor);
 
-    protected List<TNode> ApplySelectors<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    protected List<JsonPathMatch<TNode>> ApplySelectors<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        return Selectors.SelectMany(s => s.Apply(node, visitor)).ToList();
+        return Selectors.SelectMany(s => s.Apply(match, visitor)).ToList();
     }
 }

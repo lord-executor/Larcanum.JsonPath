@@ -6,18 +6,20 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed record IndexSelector(int Index) : JsonPathSelector
 {
-    public override IEnumerable<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        if (visitor.GetKind(node) != JsonPathNodeKind.Array)
+        if (visitor.GetKind(match.Node) != JsonPathNodeKind.Array)
         {
             yield break;
         }
 
-        var length = visitor.GetArrayLength(node);
+        var length = visitor.GetArrayLength(match.Node);
         var i = Index < 0 ? length + Index : Index;
         if (i >= 0 && i < length)
         {
-            yield return visitor.GetArrayItem(node, i);
+            // The resolved, non-negative index is what goes into the path: a Normalized Path counts from
+            // the start of the array even when the query did not (RFC 9535 Section 2.7).
+            yield return new JsonPathMatch<TNode>(match.Path.Append(i), visitor.GetArrayItem(match.Node, i));
         }
     }
 }

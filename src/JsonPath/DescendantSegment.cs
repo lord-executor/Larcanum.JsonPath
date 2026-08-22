@@ -11,31 +11,31 @@ public sealed record DescendantSegment(IReadOnlyList<JsonPathSelector> Selectors
     /// recursion, since unbounded input nesting could otherwise be used to exhaust the call stack
     /// (RFC 9535 Section 4.1).
     /// </summary>
-    public override IReadOnlyList<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    public override IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        var selected = new List<TNode>();
-        var pending = new Stack<TNode>();
-        pending.Push(node);
+        var selected = new List<JsonPathMatch<TNode>>();
+        var pending = new Stack<JsonPathMatch<TNode>>();
+        pending.Push(match);
 
         while (pending.TryPop(out var current))
         {
             selected.AddRange(ApplySelectors(current, visitor));
 
-            switch (visitor.GetKind(current))
+            switch (visitor.GetKind(current.Node))
             {
                 case JsonPathNodeKind.Array:
-                    var length = visitor.GetArrayLength(current);
+                    var length = visitor.GetArrayLength(current.Node);
                     for (var i = length - 1; i >= 0; i--)
                     {
-                        pending.Push(visitor.GetArrayItem(current, i));
+                        pending.Push(new JsonPathMatch<TNode>(current.Path.Append(i), visitor.GetArrayItem(current.Node, i)));
                     }
 
                     break;
 
                 case JsonPathNodeKind.Object:
-                    foreach (var member in visitor.GetObjectMembers(current).Reverse())
+                    foreach (var member in visitor.GetObjectMembers(current.Node).Reverse())
                     {
-                        pending.Push(member.Value);
+                        pending.Push(new JsonPathMatch<TNode>(current.Path.Append(member.Key), member.Value));
                     }
 
                     break;

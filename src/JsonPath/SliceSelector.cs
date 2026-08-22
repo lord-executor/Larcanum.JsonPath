@@ -5,17 +5,17 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed record SliceSelector(int? Start, int? End, int Step = 1) : JsonPathSelector
 {
-    public override IEnumerable<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        if (visitor.GetKind(node) != JsonPathNodeKind.Array)
+        if (visitor.GetKind(match.Node) != JsonPathNodeKind.Array)
         {
             yield break;
         }
 
-        var length = visitor.GetArrayLength(node);
+        var length = visitor.GetArrayLength(match.Node);
         foreach (var i in SliceIndices(length))
         {
-            yield return visitor.GetArrayItem(node, i);
+            yield return new JsonPathMatch<TNode>(match.Path.Append(i), visitor.GetArrayItem(match.Node, i));
         }
     }
 

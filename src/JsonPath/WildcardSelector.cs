@@ -9,23 +9,23 @@ public sealed record WildcardSelector : JsonPathSelector
 
     private WildcardSelector() { }
 
-    public override IEnumerable<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
+    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
-        switch (visitor.GetKind(node))
+        switch (visitor.GetKind(match.Node))
         {
             case JsonPathNodeKind.Array:
-                var length = visitor.GetArrayLength(node);
+                var length = visitor.GetArrayLength(match.Node);
                 for (var i = 0; i < length; i++)
                 {
-                    yield return visitor.GetArrayItem(node, i);
+                    yield return new JsonPathMatch<TNode>(match.Path.Append(i), visitor.GetArrayItem(match.Node, i));
                 }
 
                 break;
 
             case JsonPathNodeKind.Object:
-                foreach (var member in visitor.GetObjectMembers(node))
+                foreach (var member in visitor.GetObjectMembers(match.Node))
                 {
-                    yield return member.Value;
+                    yield return new JsonPathMatch<TNode>(match.Path.Append(member.Key), member.Value);
                 }
 
                 break;

@@ -111,6 +111,36 @@ public class JsonNodeJsonPathExtensionsTests
     }
 
     [Test]
+    public void GetAllWithPaths_DescendantMember_ReturnsTheNormalizedPathOfEveryMatch()
+    {
+        var node = Bookstore;
+
+        var result = node.GetAllWithPaths("$..author").Select(m => m.Path.ToString());
+
+        result.Should().Equal(
+            "$['store']['book'][0]['author']",
+            "$['store']['book'][1]['author']",
+            "$['store']['book'][2]['author']",
+            "$['store']['book'][3]['author']");
+    }
+
+    [Test]
+    public void GetAllWithPaths_EveryNodeInTheDocument_ProducesAPathThatSelectsExactlyThatNodeAgain()
+    {
+        var node = Bookstore;
+
+        var matches = node.GetAllWithPaths("$..*").ToList();
+
+        matches.Should().NotBeEmpty();
+        foreach (var match in matches)
+        {
+            var roundTrip = node.GetAll(match.Path.ToString()).ToList();
+
+            roundTrip.Should().ContainSingle().Which.Should().BeSameAs(match.Node);
+        }
+    }
+
+    [Test]
     public void Get_SingleMatch_ReturnsTheDeserializedValue()
     {
         var node = Bookstore;

@@ -6,5 +6,10 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public abstract record JsonPathSelector
 {
-    public abstract IEnumerable<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor);
+    /// <summary>
+    /// Applies this selector to <paramref name="match"/>, returning one match per selected child, each
+    /// carrying the <see cref="NormalizedPath"/> of <paramref name="match"/> extended by the step that
+    /// selected it.
+    /// </summary>
+    public abstract IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor);
 }

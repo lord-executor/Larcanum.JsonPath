@@ -195,6 +195,130 @@ public class JsonElementJsonPathExtensionsTests
     }
 
     [Test]
+    public void GetAllWithPaths_RootIdentifier_ReturnsTheRootPath()
+    {
+        var element = Bookstore;
+
+        var result = element.GetAllWithPaths("$").ToList();
+
+        result.Should().ContainSingle().Which.Path.ToString().Should().Be("$");
+    }
+
+    [Test]
+    public void GetAllWithPaths_DescendantMember_ReturnsTheNormalizedPathOfEveryMatch()
+    {
+        var element = Bookstore;
+
+        var result = element.GetAllWithPaths("$..author").Select(m => m.Path.ToString());
+
+        result.Should().Equal(
+            "$['store']['book'][0]['author']",
+            "$['store']['book'][1]['author']",
+            "$['store']['book'][2]['author']",
+            "$['store']['book'][3]['author']");
+    }
+
+    [Test]
+    public void GetAllWithPaths_AnyMatch_CarriesTheSameNodeGetAllReturns()
+    {
+        var element = Bookstore;
+
+        var result = element.GetAllWithPaths("$.store..price").Select(m => m.Node.GetDecimal());
+
+        result.Should().Equal(8.95m, 12.99m, 8.99m, 22.99m, 399m);
+    }
+
+    [Test]
+    public void GetAllWithPaths_NegativeIndex_ReturnsThePathWithTheIndexCountedFromTheStart()
+    {
+        var element = Bookstore;
+
+        var result = element.GetAllWithPaths("$..book[-1].title").ToList();
+
+        result.Should().ContainSingle().Which.Path.ToString().Should().Be("$['store']['book'][3]['title']");
+    }
+
+    [Test]
+    public void GetAllWithPaths_SliceWithNegativeStep_ReturnsThePathsInResultOrder()
+    {
+        var element = Letters;
+
+        var result = element.GetAllWithPaths("$[5:1:-2]").Select(m => m.Path.ToString());
+
+        result.Should().Equal("$[5]", "$[3]");
+    }
+
+    // Table 18 of RFC 9535 Section 2.7.1, for the rows that apply to an object.
+    [Test]
+    [Arguments("$.a", "$['a']")]
+    [Arguments("$.a.b[1:2]", "$['a']['b'][1]")]
+    [Arguments("$[\"\\u000B\"]", "$['\\u000b']")]
+    [Arguments("$[\"\\u0061\"]", "$['a']")]
+    public void GetAllWithPaths_RfcObjectExample_ReturnsTheDocumentedNormalizedPath(string path, string expected)
+    {
+        var element = JsonSerializer.Deserialize<JsonElement>("{\"a\": {\"b\": [10, 11, 12]}, \"\\u000B\": 1}");
+
+        var result = element.GetAllWithPaths(path).ToList();
+
+        result.Should().ContainSingle().Which.Path.ToString().Should().Be(expected);
+    }
+
+    // Table 18 of RFC 9535 Section 2.7.1, for the rows that apply to an array of length 5.
+    [Test]
+    [Arguments("$[1]", "$[1]")]
+    [Arguments("$[-3]", "$[2]")]
+    public void GetAllWithPaths_RfcArrayExample_ReturnsTheDocumentedNormalizedPath(string path, string expected)
+    {
+        var element = JsonSerializer.Deserialize<JsonElement>("[0, 1, 2, 3, 4]");
+
+        var result = element.GetAllWithPaths(path).ToList();
+
+        result.Should().ContainSingle().Which.Path.ToString().Should().Be(expected);
+    }
+
+    [Test]
+    public void GetAllWithPaths_EveryNodeInTheDocument_ProducesAPathThatSelectsExactlyThatNodeAgain()
+    {
+        var element = Bookstore;
+
+        var matches = element.GetAllWithPaths("$..*").ToList();
+
+        matches.Should().NotBeEmpty();
+        foreach (var match in matches)
+        {
+            var roundTrip = element.GetAll(match.Path.ToString()).ToList();
+
+            roundTrip.Should().ContainSingle().Which.GetRawText().Should().Be(match.Node.GetRawText());
+        }
+    }
+
+    [Test]
+    public void GetAllWithPaths_MemberNamesRequiringEscapes_ProducesPathsThatSelectExactlyThoseMembers()
+    {
+        // Member names covering every branch of the normal-single-quoted rule: a name that dot notation
+        // could not express, the two characters that must be escaped, the two that must not be, and a
+        // control character with and without a shorthand escape.
+        var element = JsonSerializer.Deserialize<JsonElement>(
+            "{\"a.b\": 1, \"c d\": 2, \"e'f\": 3, \"g\\\\h\": 4, \"i\\\"j\": 5, \"k/l\": 6, \"m\\nn\": 7, \"o\\u000bp\": 8}");
+
+        var matches = element.GetAllWithPaths("$.*").ToList();
+
+        matches.Select(m => m.Path.ToString()).Should().Equal(
+            "$['a.b']",
+            "$['c d']",
+            "$['e\\'f']",
+            "$['g\\\\h']",
+            "$['i\"j']",
+            "$['k/l']",
+            "$['m\\nn']",
+            "$['o\\u000bp']");
+        foreach (var match in matches)
+        {
+            element.GetAll(match.Path.ToString()).Should().ContainSingle().Which.GetInt32().Should().Be(match.Node.GetInt32());
+        }
+    }
+
+    [Test]
     public void Get_SingleMatch_ReturnsTheDeserializedValue()
     {
         var element = Bookstore;

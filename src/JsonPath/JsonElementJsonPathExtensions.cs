@@ -40,5 +40,15 @@ public static class JsonElementJsonPathExtensions
         {
             return JsonPathQuery.Parse(path).Evaluate(element, JsonElementVisitor.Instance);
         }
+
+        /// <summary>
+        /// Evaluates <paramref name="path"/> against <paramref name="element"/> and returns every matching
+        /// value together with the <see cref="NormalizedPath"/> identifying where in <paramref name="element"/>
+        /// it was found.
+        /// </summary>
+        public IEnumerable<JsonPathMatch<JsonElement>> GetAllWithPaths(string path)
+        {
+            return JsonPathQuery.Parse(path).EvaluateWithPaths(element, JsonElementVisitor.Instance);
+        }
     }
 }
