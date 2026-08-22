@@ -5,39 +5,43 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed record DescendantSegment(IReadOnlyList<JsonPathSelector> Selectors) : JsonPathSegment(Selectors)
 {
+    /// <summary>
+    /// Preorder, depth-first traversal: the selectors are applied to a node before its descendants
+    /// are visited, per RFC 9535 Section 2.5.2.2. Implemented with an explicit stack rather than
+    /// recursion, since unbounded input nesting could otherwise be used to exhaust the call stack
+    /// (RFC 9535 Section 4.1).
+    /// </summary>
     public override IReadOnlyList<TNode> Apply<TNode>(TNode node, IJsonPathVisitor<TNode> visitor)
     {
         var selected = new List<TNode>();
-        ApplyInternal(node, visitor, selected);
-        return selected;
-    }
+        var pending = new Stack<TNode>();
+        pending.Push(node);
 
-    /// <summary>
-    /// Preorder, depth-first traversal: the selectors are applied to a node before its descendants
-    /// are visited, per RFC 9535 Section 2.5.2.2.
-    /// </summary>
-    private void ApplyInternal<TNode>(TNode node, IJsonPathVisitor<TNode> visitor, List<TNode> selected)
-    {
-        selected.AddRange(ApplySelectors(node, visitor));
-
-        switch (visitor.GetKind(node))
+        while (pending.TryPop(out var current))
         {
-            case JsonPathNodeKind.Array:
-                var length = visitor.GetArrayLength(node);
-                for (var i = 0; i < length; i++)
-                {
-                    ApplyInternal(visitor.GetArrayItem(node, i), visitor, selected);
-                }
+            selected.AddRange(ApplySelectors(current, visitor));
 
-                break;
+            switch (visitor.GetKind(current))
+            {
+                case JsonPathNodeKind.Array:
+                    var length = visitor.GetArrayLength(current);
+                    for (var i = length - 1; i >= 0; i--)
+                    {
+                        pending.Push(visitor.GetArrayItem(current, i));
+                    }
 
-            case JsonPathNodeKind.Object:
-                foreach (var member in visitor.GetObjectMembers(node))
-                {
-                    ApplyInternal(member.Value, visitor, selected);
-                }
+                    break;
 
-                break;
+                case JsonPathNodeKind.Object:
+                    foreach (var member in visitor.GetObjectMembers(current).Reverse())
+                    {
+                        pending.Push(member.Value);
+                    }
+
+                    break;
+            }
         }
+
+        return selected;
     }
 }
