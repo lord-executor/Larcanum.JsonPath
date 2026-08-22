@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Larcanum.JsonPath</RootNamespace>
+    </PropertyGroup>
+
+    <!-- NuGet package metadata -->
+    <PropertyGroup>
+        <PackageId>Larcanum.JsonPath</PackageId>
+        <Authors>Lukas Angerer</Authors>
+        <Description>A lightweight, zero-dependency (beyond System.Text.Json) JSONPath implementation of RFC 9535 for modern .NET.</Description>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/lord-executor/Larcanum.JsonPath</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/lord-executor/Larcanum.JsonPath</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageTags>json;jsonpath;rfc9535</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="../../README.md" Pack="true" PackagePath="\" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Larcanum.GitInfo" Version="1.3.2">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+</Project>
