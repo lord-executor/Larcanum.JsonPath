@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Larcanum.JsonPath;
@@ -29,7 +28,7 @@ public static class JsonNodeJsonPathExtensions
         {
             foreach (var match in node.GetAll(path))
             {
-                return match.Deserialize<T>();
+                return match == null ? default : match.GetValue<T>();
             }
 
             return default;
