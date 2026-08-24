@@ -5,8 +5,13 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed class SliceSelector : JsonPathSelector
 {
+    /// <summary>The first index of the slice, or <see langword="null"/> if the query omitted it.</summary>
     public long? Start { get; }
+
+    /// <summary>The index the slice stops before, or <see langword="null"/> if the query omitted it.</summary>
     public long? End { get; }
+
+    /// <summary>The distance between selected indices; defaults to 1 and may be negative.</summary>
     public long Step { get; }
 
     public SliceSelector(long? start, long? end, long step = 1)
@@ -16,8 +21,9 @@ public sealed class SliceSelector : JsonPathSelector
         Step = step;
     }
 
-    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
+    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, JsonPathEvaluationContext<TNode> context)
     {
+        var visitor = context.Visitor;
         if (visitor.GetKind(match.Node) != JsonPathNodeKind.Array)
         {
             yield break;
@@ -30,8 +36,8 @@ public sealed class SliceSelector : JsonPathSelector
         }
     }
 
-    // The bounds/iteration algorithm defined by RFC 9535 Section 2.3.4.2.2.
-    private IEnumerable<long> SliceIndices(int length)
+    // The bounds/iteration algorithm defined by RFC 9535 Section 2.3.4.2.2. The running index is 64-bit.
+    private IEnumerable<long> SliceIndices(long length)
     {
         if (Step == 0)
         {

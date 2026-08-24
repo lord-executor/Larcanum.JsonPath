@@ -9,8 +9,9 @@ public sealed class WildcardSelector : JsonPathSelector
 
     private WildcardSelector() { }
 
-    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
+    public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, JsonPathEvaluationContext<TNode> context)
     {
+        var visitor = context.Visitor;
         switch (visitor.GetKind(match.Node))
         {
             case JsonPathNodeKind.Array:

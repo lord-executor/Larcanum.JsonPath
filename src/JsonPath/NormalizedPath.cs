@@ -12,7 +12,7 @@ namespace Larcanum.JsonPath;
 /// </summary>
 /// <remarks>
 /// Instances are immutable and are built one step at a time with <see cref="Append(string)"/> and
-/// <see cref="Append(int)"/>, each of which links to its parent rather than copying the path built so far.
+/// <see cref="Append(long)"/>, each of which links to its parent rather than copying the path built so far.
 /// That keeps appending cheap during evaluation, where a path is produced for every node that is visited but
 /// only rendered for the nodes a caller actually asks about.
 /// </remarks>

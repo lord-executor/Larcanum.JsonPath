@@ -184,7 +184,7 @@ public abstract class MovieTestsBase<TNode>
         return Visitor.GetKind(node) == JsonPathNodeKind.Array;
     }
 
-    private int ArrayLength(TNode node)
+    private long ArrayLength(TNode node)
     {
         return Visitor.GetArrayLength(node);
     }

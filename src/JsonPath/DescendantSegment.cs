@@ -15,15 +15,16 @@ public sealed class DescendantSegment : JsonPathSegment
     /// recursion, since unbounded input nesting could otherwise be used to exhaust the call stack
     /// (RFC 9535 Section 4.1).
     /// </summary>
-    public override IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
+    public override IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, JsonPathEvaluationContext<TNode> context)
     {
+        var visitor = context.Visitor;
         var selected = new List<JsonPathMatch<TNode>>();
         var pending = new Stack<JsonPathMatch<TNode>>();
         pending.Push(match);
 
         while (pending.TryPop(out var current))
         {
-            selected.AddRange(ApplySelectors(current, visitor));
+            selected.AddRange(ApplySelectors(current, context));
 
             switch (visitor.GetKind(current.Node))
             {

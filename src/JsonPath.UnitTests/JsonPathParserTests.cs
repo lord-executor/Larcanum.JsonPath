@@ -28,7 +28,6 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$.foo");
 
-
         query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new NameSelector("foo")]),

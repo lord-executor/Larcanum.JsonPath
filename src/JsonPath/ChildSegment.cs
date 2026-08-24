@@ -9,8 +9,8 @@ public sealed class ChildSegment : JsonPathSegment
     {
     }
 
-    public override IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
+    public override IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, JsonPathEvaluationContext<TNode> context)
     {
-        return ApplySelectors(match, visitor);
+        return ApplySelectors(match, context);
     }
 }
