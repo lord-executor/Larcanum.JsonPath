@@ -224,8 +224,9 @@ internal static class JsonPathParser
     private static string ParseStringLiteral(PathReader reader)
     {
         var quote = reader.Read();
+        var contentStart = reader.Position;
+        StringBuilder? sb = null;
 
-        var sb = new StringBuilder();
         while (true)
         {
             if (reader.IsAtEnd)
@@ -236,12 +237,14 @@ internal static class JsonPathParser
             var c = reader.Peek();
             if (c == quote)
             {
+                var text = sb?.ToString() ?? reader.ReadFrom(contentStart);
                 reader.Advance();
-                break;
+                return text;
             }
 
             if (c == '\\')
             {
+                sb ??= new StringBuilder().Append(reader.ReadFrom(contentStart));
                 reader.Advance();
                 sb.Append(ParseEscapeSequence(reader));
             }
@@ -251,12 +254,10 @@ internal static class JsonPathParser
             }
             else
             {
-                sb.Append(c);
+                sb?.Append(c);
                 reader.Advance();
             }
         }
-
-        return sb.ToString();
     }
 
     private static char ParseEscapeSequence(PathReader reader)

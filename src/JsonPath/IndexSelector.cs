@@ -6,7 +6,7 @@ namespace Larcanum.JsonPath;
 public sealed class IndexSelector : JsonPathSelector
 {
     private readonly int _index;
-    
+
     public IndexSelector(int index)
     {
         _index = index;
