@@ -3,7 +3,7 @@ namespace Larcanum.JsonPath;
 /// <summary>
 /// Selects all member values of an object, or all elements of an array.
 /// </summary>
-public sealed record WildcardSelector : JsonPathSelector
+public sealed class WildcardSelector : JsonPathSelector
 {
     public static readonly WildcardSelector Instance = new();
 

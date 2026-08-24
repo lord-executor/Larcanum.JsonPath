@@ -4,7 +4,7 @@ namespace Larcanum.JsonPath;
 /// A single selector within a JSONPath segment, as defined by
 /// <see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.3">RFC 9535 Section 2.3</see>.
 /// </summary>
-public abstract record JsonPathSelector
+public abstract class JsonPathSelector
 {
     /// <summary>
     /// Applies this selector to <paramref name="match"/>, returning one match per selected child, each

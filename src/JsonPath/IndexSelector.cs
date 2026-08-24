@@ -1,11 +1,17 @@
 namespace Larcanum.JsonPath;
 
 /// <summary>
-/// Selects a single array element by its zero-based <paramref name="Index"/>. Negative indices count
-/// from the end of the array.
+/// Selects a single array element by its zero-based index. Negative indices count from the end of the array.
 /// </summary>
-public sealed record IndexSelector(int Index) : JsonPathSelector
+public sealed class IndexSelector : JsonPathSelector
 {
+    private readonly int _index;
+    
+    public IndexSelector(int index)
+    {
+        _index = index;
+    }
+
     public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
     {
         if (visitor.GetKind(match.Node) != JsonPathNodeKind.Array)
@@ -14,7 +20,7 @@ public sealed record IndexSelector(int Index) : JsonPathSelector
         }
 
         var length = visitor.GetArrayLength(match.Node);
-        var i = Index < 0 ? length + Index : Index;
+        var i = _index < 0 ? length + _index : _index;
         if (i >= 0 && i < length)
         {
             // The resolved, non-negative index is what goes into the path: a Normalized Path counts from

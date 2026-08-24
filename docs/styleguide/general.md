@@ -48,9 +48,17 @@ csharp_indent_braces = false
     - Changing a method from synchronous to asynchronous does not change _what_*_ the method does and so it should not come with the additional baggage of a change in the method name. There are already plenty of other ways how a sync/async change is making itself known.
 - While descriptive names are usually preferred, the parameter `CancellationToken cancellationToken = default` is just a bit too much and just ends up polluting otherwise readable code, so instead we call the parameter "ct" as in `CancellationToken ct = default`.
 
+## Prefer Explicit Constructors over Primary Constructors
+
+For classes, we always want to use explicit constructors over primary construcotrs.
+
+For records, this is more a preference than a general rule and depends on the context. While primary constructors _can_ improve readability in some situations, that does not make up for the fact that once the code grows more complex, they tend to make things more confusing. Primary constructors really only make sense for very simple types that are not likely to change / grow beyond their initial design.
+
+However, we do not modify existing code just to refactor primary constructors into explicit constructors. When the decision for a primary constructor is made explicitly, then there is usually a good reason for that.
+
 ## Record Types
 
-While `record` types are a useful addition to the language and certainly have their use cases, they also have some rather subtle and dangerous problems. Some of those problems are
+We generally prefer `class` over `record` in most situations becuase of the situational limitations of records. While `record` types are a useful addition to the language and certainly have their use cases, they also have some rather subtle and dangerous problems. Some of those problems are
 
 - Private fields in records have some rather surprising behaviors. From the [documentation](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/records#value-equality): "For records, value equality means that two variables of a record type are equal if the types match and all property **and field** values compare equal."
 - Nondestructive mutation using the `with` operator does **NOT** call the constructor of the record which makes it very difficult to maintain internal state.
