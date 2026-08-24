@@ -3,8 +3,12 @@ namespace Larcanum.JsonPath;
 /// <summary>
 /// Applies its selectors to each input node and, recursively, to every descendant of that node.
 /// </summary>
-public sealed record DescendantSegment(IReadOnlyList<JsonPathSelector> Selectors) : JsonPathSegment(Selectors)
+public sealed class DescendantSegment : JsonPathSegment
 {
+    public DescendantSegment(IReadOnlyList<JsonPathSelector> selectors) : base(selectors)
+    {
+    }
+
     /// <summary>
     /// Preorder, depth-first traversal: the selectors are applied to a node before its descendants
     /// are visited, per RFC 9535 Section 2.5.2.2. Implemented with an explicit stack rather than

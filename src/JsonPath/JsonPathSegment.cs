@@ -4,8 +4,15 @@ namespace Larcanum.JsonPath;
 /// A single segment of a JSONPath query, as defined by
 /// <see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.5">RFC 9535 Section 2.5</see>.
 /// </summary>
-public abstract record JsonPathSegment(IReadOnlyList<JsonPathSelector> Selectors)
+public abstract class JsonPathSegment
 {
+    public IReadOnlyList<JsonPathSelector> Selectors { get; }
+
+    protected JsonPathSegment(IReadOnlyList<JsonPathSelector> selectors)
+    {
+        Selectors = selectors;
+    }
+
     public abstract IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor);
 
     protected List<JsonPathMatch<TNode>> ApplySelectors<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
