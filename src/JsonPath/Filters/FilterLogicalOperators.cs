@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// The disjunction <c>||</c>, which binds less tightly than <see cref="FilterLogicalAnd"/>.

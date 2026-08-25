@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// The three declared types of the function extension type system, per

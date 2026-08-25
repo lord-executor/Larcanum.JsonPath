@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// The comparison rules for filter expressions, as defined by

@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// A literal value written into a filter expression: a number, a string, <c>true</c>, <c>false</c> or

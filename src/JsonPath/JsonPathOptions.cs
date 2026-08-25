@@ -1,3 +1,5 @@
+using Larcanum.JsonPath.Functions;
+
 namespace Larcanum.JsonPath;
 
 /// <summary>

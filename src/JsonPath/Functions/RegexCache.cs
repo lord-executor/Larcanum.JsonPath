@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// Translates and compiles I-Regexp patterns for <c>match()</c> and <c>search()</c>, keeping a bounded cache

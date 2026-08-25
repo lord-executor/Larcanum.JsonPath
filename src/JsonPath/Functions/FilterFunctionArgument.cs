@@ -1,4 +1,6 @@
-namespace Larcanum.JsonPath;
+using Larcanum.JsonPath.Filters;
+
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// One argument of a <see cref="FilterFunctionCall"/>, bound at parse time to the declared type of the

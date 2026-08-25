@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// A query embedded in a filter expression, either relative to the current node (<c>@.price</c>) or absolute

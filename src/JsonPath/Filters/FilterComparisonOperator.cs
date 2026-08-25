@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// The six comparison operators of the filter grammar, as defined by

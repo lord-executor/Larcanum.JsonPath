@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// The JSON type of a resolved value, covering both the structural kinds of <see cref="JsonPathNodeKind"/>

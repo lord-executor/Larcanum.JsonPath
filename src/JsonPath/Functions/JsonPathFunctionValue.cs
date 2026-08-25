@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Larcanum.JsonPath;
+using Larcanum.JsonPath.Filters;
+
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// A value flowing into or out of a function extension: one of the three declared types of

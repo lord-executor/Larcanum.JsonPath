@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// Validates a pattern against the I-Regexp grammar of

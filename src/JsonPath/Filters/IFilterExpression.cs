@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// An expression of the RFC 9535 declared type <c>LogicalType</c>: something a filter selector can ask a

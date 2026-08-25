@@ -1,5 +1,8 @@
 using AwesomeAssertions;
 
+using Larcanum.JsonPath.Filters;
+using Larcanum.JsonPath.Functions;
+
 namespace Larcanum.JsonPath.UnitTests;
 
 /// <summary>

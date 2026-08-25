@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 
-namespace Larcanum.JsonPath;
+using Larcanum.JsonPath.Filters;
+
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// <c>length(ValueType) -> ValueType</c>: the number of Unicode scalar values in a string, elements in an

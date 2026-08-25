@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// The set of function extensions a query may call, looked up by name while the query is parsed.

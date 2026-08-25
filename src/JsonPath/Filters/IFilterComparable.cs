@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Filters;
 
 /// <summary>
 /// An expression of the RFC 9535 declared type <c>ValueType</c>: something that can stand on either side of a

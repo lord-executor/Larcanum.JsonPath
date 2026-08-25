@@ -1,4 +1,4 @@
-namespace Larcanum.JsonPath;
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// A function extension usable inside filter expressions, as defined by

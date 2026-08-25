@@ -1,4 +1,6 @@
-namespace Larcanum.JsonPath;
+using Larcanum.JsonPath.Filters;
+
+namespace Larcanum.JsonPath.Functions;
 
 /// <summary>
 /// A call to a function extension. The same node serves in both positions the grammar allows a

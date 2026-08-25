@@ -1,5 +1,8 @@
 using System.Globalization;
 
+using Larcanum.JsonPath.Filters;
+using Larcanum.JsonPath.Functions;
+
 namespace Larcanum.JsonPath;
 
 /// <summary>
