@@ -266,8 +266,8 @@ public interface IJsonPathVisitor<TNode>
 {
     JsonPathNodeKind GetKind(TNode node);
     bool TryGetProperty(TNode node, string name, out TNode value);
-    int GetArrayLength(TNode node);
-    TNode GetArrayItem(TNode node, int index);
+    long GetArrayLength(TNode node);
+    TNode GetArrayItem(TNode node, long index);
     IEnumerable<KeyValuePair<string, TNode>> GetObjectMembers(TNode node);
 }
 ```
