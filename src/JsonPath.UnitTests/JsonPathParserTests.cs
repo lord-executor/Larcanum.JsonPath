@@ -1,7 +1,18 @@
 using AwesomeAssertions;
+using AwesomeAssertions.Collections;
 
 namespace Larcanum.JsonPath.UnitTests;
 
+/// <summary>
+/// The tests in this class that use the <see cref="EquivalencyAssertionExtensions.BeEquivalentToRuntimeTyped"/>
+/// method rely on the **public** properties of the different <see cref="JsonPathSelector"/> implementations which we
+/// list here explicitly as a point of reference - if the properties are not present, then the tests will not work
+/// - <see cref="NameSelector.Name"/>
+/// - <see cref="IndexSelector.Index"/>
+/// - <see cref="SliceSelector.Start"/>
+/// - <see cref="SliceSelector.End"/>
+/// - <see cref="SliceSelector.Step"/>
+/// </summary>
 public class JsonPathParserTests
 {
     [Test]
@@ -17,7 +28,8 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$.foo");
 
-        query.Segments.Should().BeEquivalentTo(
+
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new NameSelector("foo")]),
         ]);
@@ -28,7 +40,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$.foo.bar");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new NameSelector("foo")]),
             new ChildSegment([new NameSelector("bar")]),
@@ -40,10 +52,10 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$.*");
 
-        query.Segments.Should().BeEquivalentTo(
-        [
-            new ChildSegment([WildcardSelector.Instance]),
-        ]);
+        query.Segments.Should().HaveCount(1)
+            .And.Subject.Single().Should().BeOfType<ChildSegment>()
+            .Which.Selectors.Should().HaveCount(1)
+            .And.Subject.Single().Should().BeSameAs(WildcardSelector.Instance);
     }
 
     [Test]
@@ -53,7 +65,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse(path);
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new NameSelector("foo")]),
         ]);
@@ -64,7 +76,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse(@"$['a\nb\tc']");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new NameSelector("a\nb\tc")]),
         ]);
@@ -75,7 +87,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse(@"$['é']");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new NameSelector("é")]),
         ]);
@@ -86,10 +98,10 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[*]");
 
-        query.Segments.Should().BeEquivalentTo(
-        [
-            new ChildSegment([WildcardSelector.Instance]),
-        ]);
+        query.Segments.Should().HaveCount(1)
+            .And.Subject.Single().Should().BeOfType<ChildSegment>()
+            .Which.Selectors.Should().HaveCount(1)
+            .And.Subject.Single().Should().BeSameAs(WildcardSelector.Instance);
     }
 
     [Test]
@@ -100,7 +112,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse(path);
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new IndexSelector(expectedIndex)]),
         ]);
@@ -111,7 +123,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[1:5:2]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new SliceSelector(1, 5, 2)]),
         ]);
@@ -122,7 +134,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[1:3]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new SliceSelector(1, 3, 1)]),
         ]);
@@ -133,7 +145,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[:]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new SliceSelector(null, null, 1)]),
         ]);
@@ -144,7 +156,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[::-1]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new SliceSelector(null, null, -1)]),
         ]);
@@ -155,7 +167,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[0,'a',2:4]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment(
             [
@@ -171,7 +183,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$[ 0 , 1 ]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new ChildSegment([new IndexSelector(0), new IndexSelector(1)]),
         ]);
@@ -182,7 +194,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$..foo");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new DescendantSegment([new NameSelector("foo")]),
         ]);
@@ -193,10 +205,10 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$..*");
 
-        query.Segments.Should().BeEquivalentTo(
-        [
-            new DescendantSegment([WildcardSelector.Instance]),
-        ]);
+        query.Segments.Should().HaveCount(1)
+            .And.Subject.Single().Should().BeOfType<DescendantSegment>()
+            .Which.Selectors.Should().HaveCount(1)
+            .And.Subject.Single().Should().BeSameAs(WildcardSelector.Instance);
     }
 
     [Test]
@@ -204,7 +216,7 @@ public class JsonPathParserTests
     {
         var query = JsonPathQuery.Parse("$..[0]");
 
-        query.Segments.Should().BeEquivalentTo(
+        query.Segments.Should().BeEquivalentToRuntimeTyped(
         [
             new DescendantSegment([new IndexSelector(0)]),
         ]);

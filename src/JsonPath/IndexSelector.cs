@@ -5,11 +5,11 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed class IndexSelector : JsonPathSelector
 {
-    private readonly int _index;
+    public int Index { get; }
 
     public IndexSelector(int index)
     {
-        _index = index;
+        Index = index;
     }
 
     public override IEnumerable<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
@@ -20,7 +20,7 @@ public sealed class IndexSelector : JsonPathSelector
         }
 
         var length = visitor.GetArrayLength(match.Node);
-        var i = _index < 0 ? length + _index : _index;
+        var i = Index < 0 ? length + Index : Index;
         if (i >= 0 && i < length)
         {
             // The resolved, non-negative index is what goes into the path: a Normalized Path counts from
