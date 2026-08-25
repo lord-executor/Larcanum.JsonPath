@@ -5,15 +5,15 @@ namespace Larcanum.JsonPath.Functions;
 /// array, or members in an object; Nothing for anything else
 /// (<see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.4.4">RFC 9535 Section 2.4.4</see>).
 /// </summary>
-public class LengthFunction : JsonPathFunction
+public class LengthFunction : IJsonPathFunction
 {
-    public override string Name => "length";
+    public string Name => "length";
 
-    public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
+    public JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
 
-    public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Value];
+    public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Value];
 
-    public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+    public JsonPathFunctionValue<TNode> Invoke<TNode>(
         IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
         JsonPathEvaluationContext<TNode> context)
     {

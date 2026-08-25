@@ -119,15 +119,15 @@ public class CustomFunctionTests
     }
 
     /// <summary>A LogicalType function, usable wherever a test expression is.</summary>
-    private sealed class IsEvenFunction : JsonPathFunction
+    private sealed class IsEvenFunction : IJsonPathFunction
     {
-        public override string Name => "is_even";
+        public string Name => "is_even";
 
-        public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Logical;
+        public JsonPathFunctionType ReturnType => JsonPathFunctionType.Logical;
 
-        public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Value];
+        public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Value];
 
-        public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+        public JsonPathFunctionValue<TNode> Invoke<TNode>(
             IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
             JsonPathEvaluationContext<TNode> context)
         {
@@ -139,15 +139,15 @@ public class CustomFunctionTests
     }
 
     /// <summary>A ValueType function, usable on either side of a comparison.</summary>
-    private sealed class DoubledFunction : JsonPathFunction
+    private sealed class DoubledFunction : IJsonPathFunction
     {
-        public override string Name => "doubled";
+        public string Name => "doubled";
 
-        public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
+        public JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
 
-        public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Value];
+        public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Value];
 
-        public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+        public JsonPathFunctionValue<TNode> Invoke<TNode>(
             IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
             JsonPathEvaluationContext<TNode> context)
         {
@@ -158,15 +158,15 @@ public class CustomFunctionTests
     }
 
     /// <summary>A NodesType parameter, which accepts a non-singular query the way <c>count()</c> does.</summary>
-    private sealed class FirstFunction : JsonPathFunction
+    private sealed class FirstFunction : IJsonPathFunction
     {
-        public override string Name => "first";
+        public string Name => "first";
 
-        public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
+        public JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
 
-        public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Nodes];
+        public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Nodes];
 
-        public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+        public JsonPathFunctionValue<TNode> Invoke<TNode>(
             IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
             JsonPathEvaluationContext<TNode> context)
         {
@@ -178,20 +178,20 @@ public class CustomFunctionTests
         }
     }
 
-    private sealed class NamedFunction : JsonPathFunction
+    private sealed class NamedFunction : IJsonPathFunction
     {
         public NamedFunction(string name)
         {
             Name = name;
         }
 
-        public override string Name { get; }
+        public string Name { get; }
 
-        public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Logical;
+        public JsonPathFunctionType ReturnType => JsonPathFunctionType.Logical;
 
-        public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [];
+        public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [];
 
-        public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+        public JsonPathFunctionValue<TNode> Invoke<TNode>(
             IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
             JsonPathEvaluationContext<TNode> context)
         {

@@ -7,15 +7,15 @@ namespace Larcanum.JsonPath.Functions;
 /// does not hold exactly one
 /// (<see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.4.8">RFC 9535 Section 2.4.8</see>).
 /// </summary>
-public class ValueFunction : JsonPathFunction
+public class ValueFunction : IJsonPathFunction
 {
-    public override string Name => "value";
+    public string Name => "value";
 
-    public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
+    public JsonPathFunctionType ReturnType => JsonPathFunctionType.Value;
 
-    public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Nodes];
+    public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } = [JsonPathFunctionType.Nodes];
 
-    public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+    public JsonPathFunctionValue<TNode> Invoke<TNode>(
         IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
         JsonPathEvaluationContext<TNode> context)
     {

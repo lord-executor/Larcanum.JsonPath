@@ -392,7 +392,7 @@ internal sealed partial class JsonPathParser
     /// Parses one argument against the declared type of the parameter it fills, which is where the
     /// well-typedness rules of RFC 9535 Section 2.4.3 are enforced.
     /// </summary>
-    private FilterFunctionArgument ParseFunctionArgument(PathReader reader, JsonPathFunction function, int index)
+    private FilterFunctionArgument ParseFunctionArgument(PathReader reader, IJsonPathFunction function, int index)
     {
         var start = reader.Position;
         switch (function.ParameterTypes[index])

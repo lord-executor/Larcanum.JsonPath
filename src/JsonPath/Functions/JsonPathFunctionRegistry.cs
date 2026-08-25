@@ -13,13 +13,13 @@ namespace Larcanum.JsonPath.Functions;
 /// </remarks>
 public sealed class JsonPathFunctionRegistry
 {
-    private readonly FrozenDictionary<string, JsonPathFunction> _functions;
+    private readonly FrozenDictionary<string, IJsonPathFunction> _functions;
 
-    public JsonPathFunctionRegistry(IEnumerable<JsonPathFunction> functions)
+    public JsonPathFunctionRegistry(IEnumerable<IJsonPathFunction> functions)
     {
         ArgumentNullException.ThrowIfNull(functions);
 
-        var byName = new Dictionary<string, JsonPathFunction>(StringComparer.Ordinal);
+        var byName = new Dictionary<string, IJsonPathFunction>(StringComparer.Ordinal);
         foreach (var function in functions)
         {
             ValidateName(function.Name);
@@ -46,7 +46,7 @@ public sealed class JsonPathFunctionRegistry
     /// Returns a new registry holding this registry's functions plus <paramref name="functions"/>, where a
     /// added function replaces a registered one of the same name.
     /// </summary>
-    public JsonPathFunctionRegistry With(params IEnumerable<JsonPathFunction> functions)
+    public JsonPathFunctionRegistry With(params IEnumerable<IJsonPathFunction> functions)
     {
         ArgumentNullException.ThrowIfNull(functions);
 
@@ -57,7 +57,7 @@ public sealed class JsonPathFunctionRegistry
     /// Looks a function up by name. The lookup is case-sensitive, because the grammar admits only lower-case
     /// letters in a function name in the first place.
     /// </summary>
-    public bool TryGet(string name, [MaybeNullWhen(false)] out JsonPathFunction function)
+    public bool TryGet(string name, [MaybeNullWhen(false)] out IJsonPathFunction function)
     {
         return _functions.TryGetValue(name, out function);
     }

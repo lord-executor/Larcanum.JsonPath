@@ -11,13 +11,13 @@ public sealed class FilterFunctionCall : IFilterExpression, IFilterComparable
 {
     private readonly IReadOnlyList<FilterFunctionArgument> _arguments;
 
-    internal FilterFunctionCall(JsonPathFunction function, IReadOnlyList<FilterFunctionArgument> arguments)
+    internal FilterFunctionCall(IJsonPathFunction function, IReadOnlyList<FilterFunctionArgument> arguments)
     {
         Function = function;
         _arguments = arguments;
     }
 
-    public JsonPathFunction Function { get; }
+    public IJsonPathFunction Function { get; }
 
     /// <summary>The number of arguments the call was written with, which always matches the function's arity.</summary>
     public int ArgumentCount => _arguments.Count;

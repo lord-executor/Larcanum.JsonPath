@@ -5,7 +5,7 @@ namespace Larcanum.JsonPath.Functions;
 /// <see href="https://datatracker.ietf.org/doc/html/rfc9535#section-2.4">RFC 9535 Section 2.4</see>.
 /// </summary>
 /// <remarks>
-/// Derive from this type to add a custom function, then register it through
+/// Implement this interface to add a custom function, then register it through
 /// <see cref="JsonPathFunctionRegistry"/> and hand that registry to <see cref="JsonPathOptions.Functions"/>.
 /// <para>
 /// <see cref="Invoke{TNode}"/> is generic for the same reason
@@ -18,22 +18,22 @@ namespace Larcanum.JsonPath.Functions;
 /// rely on receiving exactly <see cref="ParameterTypes"/>.
 /// </para>
 /// </remarks>
-public abstract class JsonPathFunction
+public interface IJsonPathFunction
 {
     /// <summary>
     /// The name the function is called by, which must match <c>function-name = LCALPHA *(LCALPHA / "_" / DIGIT)</c>
     /// - lower-case ASCII letters, digits and underscores, starting with a letter.
     /// </summary>
-    public abstract string Name { get; }
+    string Name { get; }
 
     /// <summary>The declared type of the result, which determines where a call may appear.</summary>
-    public abstract JsonPathFunctionType ReturnType { get; }
+    JsonPathFunctionType ReturnType { get; }
 
     /// <summary>The declared type of each parameter, in order.</summary>
-    public abstract IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; }
+    IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; }
 
     /// <summary>Applies the function to already-evaluated <paramref name="arguments"/>.</summary>
-    public abstract JsonPathFunctionValue<TNode> Invoke<TNode>(
+    JsonPathFunctionValue<TNode> Invoke<TNode>(
         IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
         JsonPathEvaluationContext<TNode> context);
 }

@@ -6,17 +6,19 @@ namespace Larcanum.JsonPath.Functions;
 /// Shared behaviour of <see cref="MatchFunction"/> and <see cref="SearchFunction"/>, which differ only in
 /// whether the pattern has to cover the whole string.
 /// </summary>
-public abstract class RegexFunction : JsonPathFunction
+public abstract class RegexFunction : IJsonPathFunction
 {
-    public override JsonPathFunctionType ReturnType => JsonPathFunctionType.Logical;
+    public abstract string Name { get; }
 
-    public override IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } =
+    public JsonPathFunctionType ReturnType => JsonPathFunctionType.Logical;
+
+    public IReadOnlyList<JsonPathFunctionType> ParameterTypes { get; } =
         [JsonPathFunctionType.Value, JsonPathFunctionType.Value];
 
     /// <summary>Whether the pattern must match the entire input rather than any substring of it.</summary>
     protected abstract bool Anchored { get; }
 
-    public override JsonPathFunctionValue<TNode> Invoke<TNode>(
+    public JsonPathFunctionValue<TNode> Invoke<TNode>(
         IReadOnlyList<JsonPathFunctionValue<TNode>> arguments,
         JsonPathEvaluationContext<TNode> context)
     {
