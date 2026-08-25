@@ -25,11 +25,11 @@ public sealed class NormalizedPath : IEquatable<NormalizedPath>
 
     // A name step carries its member name here; on an index step (and on the root) it is null.
     private readonly string? _name;
-    private readonly int _index;
+    private readonly long _index;
 
     private string? _text;
 
-    private NormalizedPath(NormalizedPath? parent, string? name, int index)
+    private NormalizedPath(NormalizedPath? parent, string? name, long index)
     {
         _parent = parent;
         _name = name;
@@ -64,7 +64,7 @@ public sealed class NormalizedPath : IEquatable<NormalizedPath>
     /// so those must be resolved against the array length before they are appended.
     /// </param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative.</exception>
-    public NormalizedPath Append(int index)
+    public NormalizedPath Append(long index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
 

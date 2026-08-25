@@ -34,9 +34,9 @@ public sealed class JsonElementVisitor : IJsonPathVisitor<JsonElement>
         return node.GetArrayLength();
     }
 
-    public JsonElement GetArrayItem(JsonElement node, int index)
+    public JsonElement GetArrayItem(JsonElement node, long index)
     {
-        return node[index];
+        return node[(int)index];
     }
 
     public IEnumerable<KeyValuePair<string, JsonElement>> GetObjectMembers(JsonElement node)

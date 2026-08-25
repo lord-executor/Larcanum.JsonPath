@@ -40,9 +40,9 @@ public sealed class JsonNodeVisitor : IJsonPathVisitor<JsonNode?>
         return node is JsonArray array ? array.Count : 0;
     }
 
-    public JsonNode? GetArrayItem(JsonNode? node, int index)
+    public JsonNode? GetArrayItem(JsonNode? node, long index)
     {
-        return ((JsonArray)node!)[index];
+        return ((JsonArray)node!)[(int)index];
     }
 
     public IEnumerable<KeyValuePair<string, JsonNode?>> GetObjectMembers(JsonNode? node)

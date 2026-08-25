@@ -5,11 +5,11 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public sealed class SliceSelector : JsonPathSelector
 {
-    public int? Start { get; }
-    public int? End { get; }
-    public int Step { get; }
+    public long? Start { get; }
+    public long? End { get; }
+    public long Step { get; }
 
-    public SliceSelector(int? start, int? end, int step = 1)
+    public SliceSelector(long? start, long? end, long step = 1)
     {
         Start = start;
         End = end;
@@ -31,7 +31,7 @@ public sealed class SliceSelector : JsonPathSelector
     }
 
     // The bounds/iteration algorithm defined by RFC 9535 Section 2.3.4.2.2.
-    private IEnumerable<int> SliceIndices(int length)
+    private IEnumerable<long> SliceIndices(int length)
     {
         if (Step == 0)
         {
@@ -55,9 +55,9 @@ public sealed class SliceSelector : JsonPathSelector
         }
     }
 
-    private static (int Lower, int Upper) SliceBounds(int? start, int? end, int step, int length)
+    private static (long Lower, long Upper) SliceBounds(long? start, long? end, long step, long length)
     {
-        int Normalize(int i)
+        long Normalize(long i)
         {
             return i < 0 ? length + i : i;
         }

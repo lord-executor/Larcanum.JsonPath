@@ -21,7 +21,7 @@ public interface IJsonPathVisitor<TNode>
     int GetArrayLength(TNode node);
 
     /// <summary>Gets the element at <paramref name="index"/> of an array <paramref name="node"/>.</summary>
-    TNode GetArrayItem(TNode node, int index);
+    TNode GetArrayItem(TNode node, long index);
 
     /// <summary>Enumerates the members of an object <paramref name="node"/>, in document order.</summary>
     IEnumerable<KeyValuePair<string, TNode>> GetObjectMembers(TNode node);
