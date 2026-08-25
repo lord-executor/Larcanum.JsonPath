@@ -195,6 +195,46 @@ That last row is the escaping rule: a member name is escaped in *one and only on
 
 Custom visitors get the same thing from `JsonPathQuery.EvaluateWithPaths(root, visitor)`, which returns `List<JsonPathMatch<TNode>>`.
 
+## Configuration
+
+`JsonPathOptions` bundles every parse- and evaluation-time setting into one immutable object. `AllowFilterSelectors` and `Functions` are covered where they're relevant — [Filter selectors](#filter-selectors) and [Custom functions](#custom-functions) — the remaining options:
+
+| Option | Default | |
+| --- | --- | --- |
+| `MaxFilterDepth` | `32` | Caps how deeply filter expressions may nest (`((((...))))`), guarding parsing against a query crafted to exhaust the stack (RFC 9535 §4.1). |
+| `MaxRegexLength` | `1024` | The longest pattern `match()`/`search()` will compile. A pattern can come from the queried document rather than the query itself, so this isn't bounded by what you wrote. |
+| `RegexTimeout` | 1 second | The time budget a single `match()`/`search()` evaluation gets. Mostly a backstop: patterns are compiled with `RegexOptions.NonBacktracking`, whose matching time is already linear in the input length. |
+| `RegexCache` | `new RegexCache()` | Compiles and caches the patterns behind `match()`/`search()` — see [RegexCache](#regexcache) below. |
+
+### RegexCache
+
+Every distinct pattern `match()`/`search()` is asked to evaluate has to be validated against the I-Regexp grammar, translated and compiled before it can run — work worth skipping on repeat lookups of the same pattern. That's what `RegexCache` does, through the `IRegexCache` extension point:
+
+```csharp
+public interface IRegexCache
+{
+    Regex? GetOrCreate(string pattern, bool anchored, TimeSpan timeout);
+}
+```
+
+`(pattern, anchored, timeout)` together form the cache key — `anchored` because `match()` and `search()` compile the same pattern differently, and `timeout` because it's baked into the compiled `Regex` itself.
+
+The default implementation, `RegexCache`, is a bounded cache: it holds up to `Capacity` distinct patterns (128 by default) and simply stops adding new ones once full, rather than growing without limit or evicting anything. A pattern that arrives once the cache is full is still compiled and returned correctly — it's just compiled again on the next lookup instead of being remembered. That cap matters because a pattern can come from the *document* being queried (`match(@.text, @.pattern)`), not just the query, so an attacker controlling the document controls how many distinct patterns get thrown at the cache.
+
+`JsonPathOptions.RegexCache` defaults to a fresh `new RegexCache()` per `JsonPathOptions` instance, so caches are naturally scoped to whichever options they're attached to and don't leak across unrelated queries or tests. To change that:
+
+```csharp
+// A bigger cache, still the default eviction policy:
+var options = new JsonPathOptions { RegexCache = new RegexCache(capacity: 1000) };
+
+// One cache shared across several JsonPathOptions instances, so compiled patterns are pooled:
+var sharedCache = new RegexCache();
+var a = new JsonPathOptions { RegexCache = sharedCache };
+var b = new JsonPathOptions { RegexCache = sharedCache };
+```
+
+Implement `IRegexCache` yourself for a different eviction policy (LRU, time-based, ...), to scope a cache per tenant in a multi-tenant service, or to swap in a no-op cache for tests that don't want caching to affect what they're asserting.
+
 ## Limitations
 
 - **JSON numbers are `double`.** Integers beyond 2<sup>53</sup> lose precision when *compared inside a filter*, so `9007199254740993 == 9007199254740992` is true. RFC 9535 §2.3.5.2.2 leaves the comparison of numbers outside the I-JSON interoperable range implementation-defined, so this is conforming — but it is worth knowing. Indices and slice bounds are exact across the full ±(2<sup>53</sup>−1) range the RFC requires.

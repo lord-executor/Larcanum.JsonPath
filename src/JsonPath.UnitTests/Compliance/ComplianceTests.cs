@@ -28,12 +28,6 @@ public class ComplianceTests
 
     private static readonly Lazy<List<ComplianceTestCase>> Cases = new(Load);
 
-    /// <summary>
-    /// Cases this implementation knowingly does not pass, each with the reason. Every entry is a documented
-    /// limitation in <c>README.md</c> rather than a silently skipped test.
-    /// </summary>
-    private static readonly Dictionary<string, string> KnownDeviations = new(StringComparer.Ordinal);
-
     [Test]
     public void ComplianceSuite_ValidSelectors_SelectTheExpectedNodes()
     {
@@ -41,11 +35,6 @@ public class ComplianceTests
 
         foreach (var testCase in Cases.Value.Where(c => !c.InvalidSelector))
         {
-            if (KnownDeviations.ContainsKey(testCase.Name))
-            {
-                continue;
-            }
-
             try
             {
                 var actual = JsonPathQuery.Parse(testCase.Selector, Options)
@@ -75,11 +64,6 @@ public class ComplianceTests
 
         foreach (var testCase in Cases.Value.Where(c => c.InvalidSelector))
         {
-            if (KnownDeviations.ContainsKey(testCase.Name))
-            {
-                continue;
-            }
-
             try
             {
                 JsonPathQuery.Parse(testCase.Selector, Options);
@@ -103,11 +87,6 @@ public class ComplianceTests
         // admitted or those cases would go unchecked.
         foreach (var testCase in Cases.Value.Where(c => !c.InvalidSelector && (c.ResultPaths ?? c.ResultsPaths) is not null))
         {
-            if (KnownDeviations.ContainsKey(testCase.Name))
-            {
-                continue;
-            }
-
             try
             {
                 var actual = JsonPathQuery.Parse(testCase.Selector, Options)
@@ -128,14 +107,6 @@ public class ComplianceTests
         }
 
         failures.Should().BeEmpty(BuildReport(failures, "normalized paths"));
-    }
-
-    [Test]
-    public void KnownDeviations_OnlyNameCasesThatActuallyExist()
-    {
-        var names = Cases.Value.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-
-        KnownDeviations.Keys.Should().OnlyContain(name => names.Contains(name));
     }
 
     [Test]
