@@ -20,7 +20,7 @@ namespace Larcanum.JsonPath;
 /// look-around are not in the grammar, so they are rejected instead of silently accepted.</item>
 /// </list>
 /// </remarks>
-internal static class IRegexpTranslator
+internal static class InteropRegexpTranslator
 {
     // SingleCharEsc = "\" ( %x28-2B / "-" / "." / "?" / %x5B-5E / "n" / "r" / "t" / %x7B-7D )
     private const string SingleCharEscapes = "()*+-.?[\\]^nrt{|}";

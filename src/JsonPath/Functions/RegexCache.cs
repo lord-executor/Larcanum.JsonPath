@@ -53,7 +53,7 @@ internal static class RegexCache
 
     private static Regex? Compile(string pattern, bool anchored, TimeSpan timeout)
     {
-        if (!IRegexpTranslator.TryTranslate(pattern, out var translated))
+        if (!InteropRegexpTranslator.TryTranslate(pattern, out var translated))
         {
             return null;
         }
