@@ -37,7 +37,7 @@ public abstract class RegexFunction : IJsonPathFunction
             return JsonPathFunctionValue<TNode>.FromLogical(false);
         }
 
-        var regex = RegexCache.Get(pattern, Anchored, context.Options.RegexTimeout);
+        var regex = context.Options.RegexCache.GetOrCreate(pattern, Anchored, context.Options.RegexTimeout);
         if (regex is null)
         {
             return JsonPathFunctionValue<TNode>.FromLogical(false);

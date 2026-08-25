@@ -53,6 +53,18 @@ public sealed class JsonPathOptions
     public TimeSpan RegexTimeout { get; init; } = TimeSpan.FromSeconds(1);
 
     /// <summary>
+    /// Compiles and caches the patterns <c>match()</c> and <c>search()</c> use. Defaults to a new
+    /// <see cref="Functions.RegexCache"/>.
+    /// </summary>
+    /// <remarks>
+    /// The default cache is process-wide only if the same <see cref="JsonPathOptions"/> instance is reused;
+    /// each <c>new JsonPathOptions()</c> gets its own. Supply a shared instance to pool compiled patterns
+    /// across options, or a custom <see cref="IRegexCache"/> to change the eviction policy or scope the cache
+    /// per tenant.
+    /// </remarks>
+    public IRegexCache RegexCache { get; init; } = new RegexCache();
+
+    /// <summary>
     /// The function extensions a query may call. Defaults to
     /// <see cref="JsonPathFunctionRegistry.Default"/>, which holds the five functions defined by the RFC.
     /// </summary>
