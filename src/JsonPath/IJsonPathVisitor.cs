@@ -18,7 +18,7 @@ public interface IJsonPathVisitor<TNode>
     bool TryGetProperty(TNode node, string name, out TNode value);
 
     /// <summary>Gets the number of elements of an array <paramref name="node"/>.</summary>
-    int GetArrayLength(TNode node);
+    long GetArrayLength(TNode node);
 
     /// <summary>Gets the element at <paramref name="index"/> of an array <paramref name="node"/>.</summary>
     TNode GetArrayItem(TNode node, long index);

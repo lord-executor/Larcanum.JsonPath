@@ -30,6 +30,23 @@ internal sealed class PathReader
         return Position < _path.Length ? _path[Position] : '\0';
     }
 
+    /// <summary>
+    /// Returns the character <paramref name="offset"/> positions ahead of the current one without consuming
+    /// anything, or <c>'\0'</c> past the end of input.
+    /// </summary>
+    public char Peek(int offset)
+    {
+        var position = Position + offset;
+        return position < _path.Length ? _path[position] : '\0';
+    }
+
+    /// <summary>Whether the query string continues with <paramref name="text"/> at the current position.</summary>
+    public bool StartsWith(string text)
+    {
+        return Position + text.Length <= _path.Length
+            && string.CompareOrdinal(_path, Position, text, 0, text.Length) == 0;
+    }
+
     /// <summary>Moves the cursor forward by one character.</summary>
     public void Advance()
     {
@@ -48,6 +65,18 @@ internal sealed class PathReader
         var c = Peek();
         Advance();
         return c;
+    }
+
+    /// <summary>
+    /// Moves the cursor back to a position recorded earlier from <see cref="Position"/>.
+    /// </summary>
+    /// <remarks>
+    /// Needed by the filter grammar, where <c>segments = *(S segment)</c> allows blank space before a
+    /// segment: the whitespace may only be consumed once it is known that a segment really follows it.
+    /// </remarks>
+    public void Seek(int position)
+    {
+        Position = position;
     }
 
     /// <summary>Returns the substring of the query string from <paramref name="start"/> up to the current position.</summary>

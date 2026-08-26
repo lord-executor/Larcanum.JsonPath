@@ -8,14 +8,30 @@ namespace Larcanum.JsonPath;
 /// <see href="https://datatracker.ietf.org/doc/html/rfc9535">RFC 9535</see>.
 /// </summary>
 /// <remarks>
-/// Filter selectors and function extensions (RFC 9535 Sections 2.3.5 and 2.4) are intentionally not
-/// supported; a leading <c>?</c> in a bracketed selection produces a <see cref="JsonPathParseException"/>.
+/// Filter selectors and function extensions (RFC 9535 Sections 2.3.5 and 2.4) are opt-in: unless
+/// <see cref="JsonPathOptions.AllowFilterSelectors"/> is set, a leading <c>?</c> in a bracketed selection
+/// produces a <see cref="JsonPathParseException"/>.
 /// </remarks>
-internal static class JsonPathParser
+internal sealed partial class JsonPathParser
 {
-    public static JsonPathQuery Parse(string path)
+    /// <summary>
+    /// The largest magnitude an index or slice bound may have, being the I-JSON interoperable integer range
+    /// of RFC 9535 Section 2.1: -(2^53)+1 through (2^53)-1.
+    /// </summary>
+    private const long MaxInteroperableInteger = 9007199254740991;
+
+    private readonly JsonPathOptions _options;
+
+    public JsonPathParser(JsonPathOptions options)
+    {
+        _options = options;
+    }
+
+    public JsonPathQuery Parse(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+
+        _depth = 0;
 
         var reader = new PathReader(path);
         if (reader.Peek() != '$')
@@ -25,17 +41,29 @@ internal static class JsonPathParser
 
         reader.Advance();
         var segments = new List<JsonPathSegment>();
-        reader.SkipWhitespace();
-        while (!reader.IsAtEnd)
+        while (true)
         {
-            segments.Add(ParseSegment(reader));
+            // segments = *(S segment): blank space may only precede a segment, so a query cannot end with
+            // it. The whitespace is therefore consumed only once a segment is known to follow.
+            var beforeSegment = reader.Position;
             reader.SkipWhitespace();
+            if (reader.IsAtEnd)
+            {
+                if (reader.Position != beforeSegment)
+                {
+                    throw new JsonPathParseException("A JSONPath query must not end with blank space.", beforeSegment);
+                }
+
+                break;
+            }
+
+            segments.Add(ParseSegment(reader));
         }
 
-        return new JsonPathQuery(segments);
+        return new JsonPathQuery(segments, _options);
     }
 
-    private static JsonPathSegment ParseSegment(PathReader reader)
+    private JsonPathSegment ParseSegment(PathReader reader)
     {
         switch (reader.Peek())
         {
@@ -57,7 +85,7 @@ internal static class JsonPathParser
         }
     }
 
-    private static List<JsonPathSelector> ParseDotOrBracketSelectors(PathReader reader)
+    private List<JsonPathSelector> ParseDotOrBracketSelectors(PathReader reader)
     {
         switch (reader.Peek())
         {
@@ -73,7 +101,7 @@ internal static class JsonPathParser
         }
     }
 
-    private static List<JsonPathSelector> ParseBracketedSelection(PathReader reader)
+    private List<JsonPathSelector> ParseBracketedSelection(PathReader reader)
     {
         reader.Advance(); // consume '['
         reader.SkipWhitespace();
@@ -97,7 +125,7 @@ internal static class JsonPathParser
         return selectors;
     }
 
-    private static JsonPathSelector ParseSelector(PathReader reader)
+    private JsonPathSelector ParseSelector(PathReader reader)
     {
         switch (reader.Peek())
         {
@@ -109,7 +137,14 @@ internal static class JsonPathParser
                 return WildcardSelector.Instance;
 
             case '?':
-                throw new JsonPathParseException("Filter selectors are not supported.", reader.Position);
+                if (!_options.AllowFilterSelectors)
+                {
+                    throw new JsonPathParseException(
+                        "Filter selectors are not enabled; set JsonPathOptions.AllowFilterSelectors to enable them.",
+                        reader.Position);
+                }
+
+                return ParseFilterSelector(reader);
 
             case '-' or ':' or (>= '0' and <= '9'):
                 return ParseIndexOrSlice(reader);
@@ -121,7 +156,7 @@ internal static class JsonPathParser
 
     private static JsonPathSelector ParseIndexOrSlice(PathReader reader)
     {
-        int? start = null;
+        long? start = null;
         if (reader.Peek() != ':')
         {
             start = ParseInt(reader);
@@ -141,14 +176,14 @@ internal static class JsonPathParser
         reader.Advance(); // consume ':'
         reader.SkipWhitespace();
 
-        int? end = null;
+        long? end = null;
         if (reader.Peek() is not (':' or ']' or ','))
         {
             end = ParseInt(reader);
             reader.SkipWhitespace();
         }
 
-        var step = 1;
+        var step = 1L;
         if (reader.Peek() == ':')
         {
             reader.Advance();
@@ -163,7 +198,12 @@ internal static class JsonPathParser
         return new SliceSelector(start, end, step);
     }
 
-    private static int ParseInt(PathReader reader)
+    /// <summary>
+    /// Parses an <c>int</c> of the grammar. Indices are 64-bit rather than 32-bit because the RFC's
+    /// interoperable range reaches 2^53, well past <see cref="int.MaxValue"/>, and a query is allowed to name
+    /// an index far larger than any array it is applied to.
+    /// </summary>
+    private static long ParseInt(PathReader reader)
     {
         var start = reader.Position;
         var negative = false;
@@ -196,9 +236,10 @@ internal static class JsonPathParser
         }
 
         var text = reader.ReadFrom(start);
-        if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+        if (!long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)
+            || long.Abs(value) > MaxInteroperableInteger)
         {
-            throw new JsonPathParseException($"The integer '{text}' is out of the supported range.", start);
+            throw new JsonPathParseException($"The integer '{text}' is outside the interoperable range.", start);
         }
 
         return value;
@@ -246,7 +287,7 @@ internal static class JsonPathParser
             {
                 sb ??= new StringBuilder().Append(reader.ReadFrom(contentStart));
                 reader.Advance();
-                sb.Append(ParseEscapeSequence(reader));
+                AppendEscapeSequence(reader, quote, sb);
             }
             else if (c < 0x20)
             {
@@ -260,7 +301,12 @@ internal static class JsonPathParser
         }
     }
 
-    private static char ParseEscapeSequence(PathReader reader)
+    /// <summary>
+    /// Decodes one escape sequence. Which quote character may be escaped depends on which one opened the
+    /// literal: the grammar has separate <c>double-quoted</c> and <c>single-quoted</c> rules, so both
+    /// <c>"\'"</c> and <c>'\"'</c> are malformed.
+    /// </summary>
+    private static void AppendEscapeSequence(PathReader reader, char quote, StringBuilder sb)
     {
         if (reader.IsAtEnd)
         {
@@ -270,36 +316,83 @@ internal static class JsonPathParser
         var escape = reader.Read();
         switch (escape)
         {
+            case '"' or '\'' when escape != quote:
+                throw new JsonPathParseException(
+                    $"'\\{escape}' is not a valid escape sequence inside a string opened with {quote}.",
+                    reader.Position);
+
             case '"':
             case '\'':
             case '\\':
             case '/':
-                return escape;
+                sb.Append(escape);
+                break;
 
             case 'b':
-                return '\b';
+                sb.Append('\b');
+                break;
 
             case 'f':
-                return '\f';
+                sb.Append('\f');
+                break;
 
             case 'n':
-                return '\n';
+                sb.Append('\n');
+                break;
 
             case 'r':
-                return '\r';
+                sb.Append('\r');
+                break;
 
             case 't':
-                return '\t';
+                sb.Append('\t');
+                break;
 
             case 'u':
-                return ParseUnicodeEscape(reader);
+                AppendUnicodeEscape(reader, sb);
+                break;
 
             default:
                 throw new JsonPathParseException($"Invalid escape sequence '\\{escape}'.", reader.Position);
         }
     }
 
-    private static char ParseUnicodeEscape(PathReader reader)
+    /// <summary>
+    /// Decodes a <c>\uXXXX</c> escape, requiring surrogates to form well-formed pairs: a high surrogate must
+    /// be followed by an escape holding a low surrogate, and a low surrogate may never stand alone. Without
+    /// this a query could name a member whose name is not well-formed Unicode at all.
+    /// </summary>
+    private static void AppendUnicodeEscape(PathReader reader, StringBuilder sb)
+    {
+        var value = ReadFourHexDigits(reader);
+
+        if (char.IsLowSurrogate(value))
+        {
+            throw new JsonPathParseException("A low surrogate must be preceded by a high surrogate.", reader.Position);
+        }
+
+        if (!char.IsHighSurrogate(value))
+        {
+            sb.Append(value);
+            return;
+        }
+
+        if (!reader.StartsWith("\\u"))
+        {
+            throw new JsonPathParseException("A high surrogate must be followed by a low surrogate.", reader.Position);
+        }
+
+        reader.Advance(2);
+        var low = ReadFourHexDigits(reader);
+        if (!char.IsLowSurrogate(low))
+        {
+            throw new JsonPathParseException("A high surrogate must be followed by a low surrogate.", reader.Position);
+        }
+
+        sb.Append(value).Append(low);
+    }
+
+    private static char ReadFourHexDigits(PathReader reader)
     {
         if (reader.Position + 4 > reader.Length)
         {

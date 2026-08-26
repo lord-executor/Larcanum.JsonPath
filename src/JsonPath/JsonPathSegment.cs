@@ -6,17 +6,17 @@ namespace Larcanum.JsonPath;
 /// </summary>
 public abstract class JsonPathSegment
 {
-    public IReadOnlyList<JsonPathSelector> Selectors { get; }
-
     protected JsonPathSegment(IReadOnlyList<JsonPathSelector> selectors)
     {
         Selectors = selectors;
     }
 
-    public abstract IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor);
+    public IReadOnlyList<JsonPathSelector> Selectors { get; }
 
-    protected List<JsonPathMatch<TNode>> ApplySelectors<TNode>(JsonPathMatch<TNode> match, IJsonPathVisitor<TNode> visitor)
+    public abstract IReadOnlyList<JsonPathMatch<TNode>> Apply<TNode>(JsonPathMatch<TNode> match, JsonPathEvaluationContext<TNode> context);
+
+    protected List<JsonPathMatch<TNode>> ApplySelectors<TNode>(JsonPathMatch<TNode> match, JsonPathEvaluationContext<TNode> context)
     {
-        return Selectors.SelectMany(s => s.Apply(match, visitor)).ToList();
+        return Selectors.SelectMany(s => s.Apply(match, context)).ToList();
     }
 }

@@ -18,4 +18,9 @@
     <ItemGroup>
         <ProjectReference Include="..\JsonPath\JsonPath.csproj" />
     </ItemGroup>
+
+    <!-- The vendored JSONPath Compliance Test Suite; see Compliance/LICENSE and Compliance/NOTICE. -->
+    <ItemGroup>
+        <Content Include="Compliance\cts.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
 </Project>
